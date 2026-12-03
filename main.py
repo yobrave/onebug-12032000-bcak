@@ -1,13 +1,13 @@
-import json, os, shutil, pathlib
+import json, os, pathlib, shutil
 
 MAXC = 1000
-BASE = pathlib.Path(os.path.abspath(__file__)).parent
+ROOT = pathlib.Path(os.path.realpath(__file__)).parent
 
-recipe = (BASE / "entry.txt").read_bytes().decode("utf-8").strip()
-assert recipe and not recipe.isspace(), "blank recipe"
-assert len(recipe) <= MAXC, "over cap"
+cake = (ROOT / "entry.txt").read_bytes().decode("utf-8").strip()
+if not cake or cake.isspace() or len(cake) > MAXC:
+    raise SystemExit("gate rejected the cake")
 
-outbase = os.environ.get("MAKEFUN_OUTPUT_DIR") or "out"
-pathlib.Path(outbase).mkdir(parents=True, exist_ok=True)
-shutil.copyfile(BASE / "entry.txt", pathlib.Path(outbase) / "entry.txt")
-print(json.dumps({"entry_chars": len(recipe), "cap": MAXC, "gate": "pass"}))
+dest = pathlib.Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "out")
+dest.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(ROOT / "entry.txt", dest / "entry.txt")
+print(json.dumps({"gate": "pass", "entry_chars": len(cake), "cake_cap": MAXC}))
